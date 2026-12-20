@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ovos-xray"
+version = "0.1.0a1"
+description = "How OpenVoiceOS understood a sentence, step by step: what it heard, which pipeline stages tried it and how sure each was, who answered, what left the device and which voice spoke. Made for Emkay, works on any OpenVoiceOS"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "emkay-voice"}]
+maintainers = [{name = "Andreas Lorensen"}]
+requires-python = ">=3.9"
+keywords = ["ovos", "openvoiceos", "plugin", "emkay", "xray", "transparency", "pipeline", "intent", "ai-teacher"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+]
+dependencies = ["ovos-bus-client"]
+
+[project.optional-dependencies]
+test = ["pytest", "ovos-core>=3.7.0a1", "ovos-adapt-parser"]
+
+[project.urls]
+Homepage = "https://github.com/emkay-voice/ovos-xray"
+Issues = "https://github.com/emkay-voice/ovos-xray/issues"
+Emkay = "https://github.com/emkay-voice/emkay"
+Icon = "https://raw.githubusercontent.com/emkay-voice/ovos-xray/main/icon.png"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ovos_xray"]
+
+# the start-up hook goes next to the packages, where Python reads .pth files
+[tool.hatch.build.targets.wheel.force-include]
+"ovos_xray.pth" = "ovos_xray.pth"

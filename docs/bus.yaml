@@ -1,0 +1,88 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+emits:
+  ovos.xray.turn:
+    when: a sentence has been handled, and again with "final" a moment later, when the voice has spoken and the network log has caught up
+    owner: emkay
+    data:
+      id: the sentence's utterance_id
+      final: false the first time, true the second
+      heard: "{text, alternatives, normalized, spoken, lang, stt: {module, hosts, place}}"
+      pipeline: the pipeline's stages, in order
+      stages: "[{id, plugin, tier, lang, result: match | no | rejected, ms, match?, guess?, why?}] – the stages that tried it"
+      winner: "{stage, plugin, tier, skill_id, intent, conf}, or null"
+      not_tried: the stages after the winner
+      said: what was answered
+      speaker: the skill that answered
+      voice: "{module, hosts, place} – the voice it was said with"
+      network: "[{t, host, service, kind, who, for_this}] – what left the device meanwhile (final only)"
+      about_xray: the sentence opened the x-ray itself ("show me how you understood that")
+  ovos.xray.recording:
+    when: following the code of each sentence was switched on or off (ovos.xray.record)
+    owner: emkay
+    data:
+      'on': true while each sentence's skill is followed line by line
+
+listens:
+  ovos.xray.ping:
+    does: says whether this OVOS has an x-ray, and how deep it goes
+    owner: emkay
+    reply: '{available: true, depth: 2 | 3 (3 = it can follow the code), recording, meaning: m2v is there}'
+  ovos.xray.last:
+    does: gives the newest sentence that wasn't about the x-ray (asked while a sentence is answered, the one before it)
+    owner: emkay
+    reply: '{turn: an ovos.xray.turn''s data, or null}'
+  ovos.xray.turns:
+    does: gives the last ten sentences, for a screen that opens now
+    owner: emkay
+    reply: '{turns: [ovos.xray.turn data, oldest first]}'
+  ovos.xray.show:
+    does: marks the sentence being answered as about the x-ray, so it doesn't show itself (a screen opens on it)
+    owner: emkay
+    data:
+      id: optional – the sentence to open on
+  ovos.xray.code:
+    does: finds the function behind one step of a sentence, in the installed package
+    owner: emkay
+    data:
+      id: the sentence (none – the newest)
+      part: heard | stage:<pipeline id> | winner | voice
+    reply: '{part, name, module, file, start, lines, marked, answers, package, version, url} or {part, error: gone | none | no_source}'
+  ovos.xray.record:
+    does: switches following the code of each sentence on or off, and says so with ovos.xray.recording
+    owner: emkay
+    data:
+      'on': true or false
+    reply: '{on}'
+  ovos.xray.trace:
+    does: gives a sentence's recording, step by step, to play back
+    owner: emkay
+    data:
+      id: the sentence (none – the newest)
+    reply: '{id, skill, root, steps: [{ev, file, line, fn, depth, vars, value?}], files, more} or {error: none}'
+  ovos.xray.meaning:
+    does: says how alike m2v finds sentences, or which intents are nearest one – nothing is matched or run
+    owner: emkay
+    data:
+      sentence: the sentence
+      others: optional – sentences to compare it with
+      lang: optional
+    reply: '{available, sentence, model, others: [{sentence, score}] | nearest: [{skill_id, intent, score}], scale}'
+  recognizer_loop:record_begin:
+    does: notes that the microphone opened, so the next sentence counts as spoken
+  recognizer_loop:wakeword:
+    does: notes that the microphone opened, so the next sentence counts as spoken
+  ovos.utterance.handled:
+    does: closes the sentence – it is sent as ovos.xray.turn and kept
+  speak:
+    does: adds what was said, by which skill and with which voice, to its sentence
+  ovos.utterance.speak:
+    does: the same as speak (the bus may carry both names for one sentence)
+  question:query.response:
+    does: notes the skills common query asked, so their requests count as for this sentence
+  ovos.network.request:
+    does: keeps the last requests that left the device (from ovos-network-log), for what left during a sentence
+  emkay.speech.interim:
+    does: notes that Emkay's speech fell back to another plugin while a model loads, so the sentence shows the one used
+    owner: emkay
