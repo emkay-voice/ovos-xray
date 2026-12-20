@@ -34,7 +34,8 @@ Bus messages (ovos.xray.*, docs/bus.yaml):
   ovos.xray.show/.hide   open/close a screen. It opens on the newest
                          sentence that wasn't about the x-ray itself;
                          {"id": <utterance_id>} opens on that sentence
-  ovos.xray.ping         -> .response {"available": true, "depth", ...}
+  ovos.xray.screen       {"id", "on"}: a screen that shows the x-ray came or went
+  ovos.xray.ping         -> .response {"available": true, "depth", "screen", ...}
   ovos.xray.last         -> .response {"turn": the last sentence that wasn't
                          about the x-ray, or None}
   ovos.xray.turns        -> .response {"turns": the sentences kept, oldest first}
@@ -548,9 +549,26 @@ def _on_show(message):
         _cur["about_xray"] = True
 
 
+#: the screens that show the x-ray (ovos.xray.screen), by their id: an OVOS
+#: with the x-ray but no screen (a house, a headless device) still answers
+#: the ping, and a skill can tell it there is nothing to open
+_screens = set()
+
+
+def _on_screen(message):
+    """ovos.xray.screen {"id", "on"}: a screen that shows the x-ray came or went."""
+    d = message.data or {}
+    sid = str(d.get("id") or "screen")
+    if d.get("on", True):
+        _screens.add(sid)
+    else:
+        _screens.discard(sid)
+
+
 def _on_ping(message):
     _bus.emit(message.response({"available": True, "depth": 3 if xray_trace.available() else 2,
-                                "recording": xray_trace.R.on, "meaning": _find_m2v() is not None}))
+                                "recording": xray_trace.R.on, "meaning": _find_m2v() is not None,
+                                "screen": bool(_screens)}))
 
 
 def _on_record(message):
@@ -909,6 +927,7 @@ def attach(bus):
     bus.on("question:query.response", _on_query_response)
     bus.on("ovos.network.request", _on_network)
     bus.on("ovos.xray.show", _on_show)
+    bus.on("ovos.xray.screen", _on_screen)
     bus.on("ovos.xray.ping", _on_ping)
     bus.on("ovos.xray.last", _on_last)
     bus.on("ovos.xray.turns", _on_turns)

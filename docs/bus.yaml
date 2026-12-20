@@ -28,7 +28,13 @@ listens:
   ovos.xray.ping:
     does: says whether this OVOS has an x-ray, and how deep it goes
     owner: emkay
-    reply: '{available: true, depth: 2 | 3 (3 = it can follow the code), recording, meaning: m2v is there}'
+    reply: '{available: true, depth: 2 | 3 (3 = it can follow the code), recording, meaning: m2v is there, screen: a screen shows the x-ray}'
+  ovos.xray.screen:
+    does: notes that a screen showing the x-ray came or went, so the ping can say whether ovos.xray.show will be seen
+    owner: emkay
+    data:
+      id: the screen's own name
+      'on': true when it came, false when it went
   ovos.xray.last:
     does: gives the newest sentence that wasn't about the x-ray (asked while a sentence is answered, the one before it)
     owner: emkay

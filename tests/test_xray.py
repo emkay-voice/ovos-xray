@@ -102,6 +102,11 @@ def test_asked_on_the_bus(ovos):
     bus, _, _ = ovos
     ping = bus.wait_for_response(Message("ovos.xray.ping"), timeout=5)
     assert ping and ping.data["available"] is True and ping.data["depth"] in (2, 3)
+    assert ping.data["screen"] is False               # nothing shows it yet
+    bus.emit(Message("ovos.xray.screen", {"id": "emkay", "on": True}))
+    assert bus.wait_for_response(Message("ovos.xray.ping"), timeout=5).data["screen"] is True
+    bus.emit(Message("ovos.xray.screen", {"id": "emkay", "on": False}))
+    assert bus.wait_for_response(Message("ovos.xray.ping"), timeout=5).data["screen"] is False
     turns = bus.wait_for_response(Message("ovos.xray.turns"), timeout=5)
     assert turns and [t["id"] for t in turns.data["turns"]][-3:] == IDS[-3:]
     last = bus.wait_for_response(Message("ovos.xray.last"), timeout=5)

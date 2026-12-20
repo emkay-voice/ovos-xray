@@ -79,7 +79,8 @@ With an ovos-core older than 3.7 it switches itself off, and OVOS works as befor
 |---|---|
 | `ovos.xray.turn` | one sentence, sent when it is handled and again with `"final": true` a moment later |
 | `ovos.xray.show`, `ovos.xray.hide` | open or close a screen showing it (`{"id"}` for a sentence) |
-| `ovos.xray.ping` | → `{"available", "depth", "recording", "meaning"}` |
+| `ovos.xray.ping` | → `{"available", "depth", "recording", "meaning", "screen"}` – `screen`: something shows the x-ray, so `ovos.xray.show` will be seen |
+| `ovos.xray.screen` | `{"id", "on"}`: a screen that shows the x-ray says it is there (or gone) |
 | `ovos.xray.last` | → `{"turn"}`: the newest sentence that wasn't about the x-ray |
 | `ovos.xray.turns` | → `{"turns"}`: the last ten sentences |
 | `ovos.xray.code` | `{"id", "part"}` → the code behind a step |
