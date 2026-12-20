@@ -79,11 +79,15 @@ def test_a_sentence_step_by_step(ovos):
     assert "network" in final and "t1" in final
 
 
-def test_spoken_and_what_was_said(ovos):
+@pytest.mark.parametrize("listening,said", [("recognizer_loop:record_begin", ("speak",)),
+                                            ("ovos.listener.record.started", ("ovos.utterance.speak",)),
+                                            ("ovos.listener.record.started", ("ovos.utterance.speak", "speak"))])
+def test_spoken_and_what_was_said(ovos, listening, said):
     bus, sent, _ = ovos
-    bus.emit(Message("recognizer_loop:record_begin"))
+    bus.emit(Message(listening))
     uid = ask(bus, sent, "hello there")
-    bus.emit(Message("speak", {"utterance": "Hello!"}, {"utterance_id": uid, "skill_id": "hello.test"}))
+    for name in said:
+        bus.emit(Message(name, {"utterance": "Hello!"}, {"utterance_id": uid, "skill_id": "hello.test"}))
     final = final_of(sent, uid)
     assert final["heard"]["spoken"] is True
     assert final["said"] == ["Hello!"] and final["speaker"] == "hello.test"

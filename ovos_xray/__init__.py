@@ -55,6 +55,8 @@ import threading
 import time
 from collections import deque
 
+from ovos_bus_names import on_both
+
 from . import trace as xray_trace
 
 
@@ -921,11 +923,11 @@ def attach(bus):
     if bus is None or bus is _bus:
         return
     _bus = bus
-    for t in ("recognizer_loop:record_begin", "recognizer_loop:wakeword"):
-        bus.on(t, _on_mic)
+    # the old names and the ovos.* ones (ovos-bus-names), once
+    on_both(bus, "recognizer_loop:record_begin", _on_mic)
+    bus.on("recognizer_loop:wakeword", _on_mic)
     bus.on("ovos.utterance.handled", _on_handled)
-    bus.on("speak", _on_speak)
-    bus.on("ovos.utterance.speak", _on_speak)   # the bus may carry both names for one sentence
+    on_both(bus, "speak", _on_speak)
     bus.on("emkay.speech.interim", _on_interim)  # Emkay's speech fell back to another plugin
     bus.on("question:query.response", _on_query_response)
     bus.on("ovos.network.request", _on_network)
