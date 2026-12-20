@@ -17,7 +17,7 @@ classifiers = [
     "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
 ]
-dependencies = ["ovos-bus-client"]
+dependencies = ["ovos-bus-client", "ovos-bus-names>=0.1.0a1"]
 
 [project.optional-dependencies]
 test = ["pytest", "ovos-core>=3.7.0a1", "ovos-adapt-parser"]
