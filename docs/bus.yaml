@@ -7,6 +7,7 @@ emits:
     owner: emkay
     data:
       id: the sentence's utterance_id
+      session: the session it was said in – in a house, which satellite (HiveMind)
       final: false the first time, true the second
       heard: "{text, alternatives, normalized, spoken, lang, stt: {module, hosts, place}}"
       pipeline: the pipeline's stages, in order

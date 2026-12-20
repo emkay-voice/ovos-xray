@@ -377,8 +377,11 @@ def _begin(message, heard) -> dict:
     # spoken: the microphone opened for it (and only for this one sentence)
     spoken = now - _mic_at < 30000
     mic_at, _mic_at = _mic_at, 0.0
+    ctx = message.context or {}
     turn = {
-        "id": (message.context or {}).get("utterance_id") or str(now),
+        "id": ctx.get("utterance_id") or str(now),
+        # whose sentence: in a house, each satellite (HiveMind) has its own session
+        "session": (ctx.get("session") or {}).get("session_id") or "default",
         "t0": int(mic_at) if spoken else now,
         "heard": {"text": utts[0] if utts else "", "alternatives": utts[1:5],
                   "normalized": changed[:3], "spoken": spoken, "lang": d.get("lang"),

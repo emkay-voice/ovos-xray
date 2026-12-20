@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ovos-xray"
-version = "0.1.0a2"
+version = "0.1.0a3"
 description = "How OpenVoiceOS understood a sentence, step by step: what it heard, which pipeline stages tried it and how sure each was, who answered, what left the device and which voice spoke. Made for Emkay, works on any OpenVoiceOS"
 readme = "README.md"
 license = {text = "Apache-2.0"}

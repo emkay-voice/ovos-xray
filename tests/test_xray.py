@@ -69,6 +69,7 @@ def test_a_sentence_step_by_step(ovos):
     uid = ask(bus, sent, "what is the airspeed of a swallow")
     first, final = sent[0].data, final_of(sent, uid)
     assert first["final"] is False and final["id"] == uid
+    assert final["session"] == "default"
     assert final["heard"]["text"] == "what is the airspeed of a swallow"
     assert final["heard"]["spoken"] is False          # typed: no microphone opened for it
     assert final["pipeline"], "the pipeline it went through"
