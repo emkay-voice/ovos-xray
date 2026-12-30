@@ -292,7 +292,10 @@ def _wrap_m2v():
     plain = MatchingMixin._match
 
     def _match(self, *a, **k):
-        _m2v[0] = self   # the running m2v pipeline, for meaning()
+        # the running m2v pipeline, for meaning() – not the prototype engine
+        # inside it, which its "-low" stage asks
+        if getattr(_m2v[0], "_low_prototype", None) is not self:
+            _m2v[0] = self
         for item in plain(self, *a, **k):
             try:
                 _peek(item[0], item[1], item[2])
